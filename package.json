@@ -2,6 +2,7 @@
   "name": "switchboard-plugin-signal",
   "version": "1.4.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit && node scripts/check.js",
