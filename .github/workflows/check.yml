@@ -59,6 +59,16 @@ jobs:
       - run: npm run integration:contracts
         env:
           SWITCHBOARD_ROOT: ${{ github.workspace }}/switchboard-contract-core
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tader/switchboard
+          ref: c95ed08f56e458e396e17c823e81e50f36015d8f # v0.28.0
+          path: switchboard-isolated-core
+          persist-credentials: false
+      - run: npm ci --prefix switchboard-isolated-core
+      - run: node scripts/isolated.mjs
+        env:
+          SWITCHBOARD_ROOT: ${{ github.workspace }}/switchboard-isolated-core
   runtimes:
     uses: ./.github/workflows/runtime.yml
     with:

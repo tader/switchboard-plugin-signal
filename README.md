@@ -2,19 +2,27 @@
 
 Signal direct/group chats for [Switchboard](https://github.com/tader/switchboard): read received/synced messages, send text, quote cached messages, add/remove reactions, and vote in existing polls.
 
-The plugin manages an unofficial [signal-cli](https://github.com/AsamK/signal-cli) linked device. A private Java runtime and verified helper files are downloaded automatically; system Java installation and a separate daemon are unnecessary.
+The plugin manages an unofficial [signal-cli](https://github.com/AsamK/signal-cli) linked device. The administrator can prepare a verified private Java runtime without installing Java system-wide.
 
 ## Install and link
 
-Install **tader/switchboard-plugin-signal**, folder **plugins/signal**, through **Plugins → Install from GitHub**. Stable installation requires a published release.
+Install `tader/switchboard-plugin-signal` from folder `plugins/signal` on the instance that owns the session. Use Switchboard with isolated background device programs. Read the [setup guide](plugins/signal/docs/setup.md).
 
-Use a Switchboard release containing QR authorization (core commit `8a09c51d833ced905290eda600feb6ca93c599f6` or newer). Older cores show an upgrade requirement.
+### Approve the local program
 
-Add a Signal connection, choose read-only or read/write access, and continue. On your phone, open **Signal → Settings → Linked devices → Link new device**, then scan the QR code. Codes expire after 150 seconds. Both numbered and numberless existing accounts are supported; linking never replaces your primary phone.
+**This external program runs with the full permissions of the server account.** It can access files and credentials, communicate over the network and store private session data. The isolated plugin worker only describes the service. Switchboard starts an approved program for each owner as needed.
 
-Supported hosts: macOS Intel/Apple Silicon and glibc Linux x64/ARM64, including Switchboard's Debian Bookworm Docker image. Node 24+ and `tar` are required. Alpine/musl and Windows are outside this release. The runtime stays in plugin data, separately from system Java.
+1. Review the matching release checkout, program scripts and runtime independently. Use a protected location outside the installed plugin folder. Support requires Node 24 and macOS or glibc Linux on x64 or ARM64.
+2. Run `node scripts/prepare-device.mjs NEW_DIRECTORY LOCAL_USER_ID read SHA256` from the checkout. Supply the verified digest of the runtime archive for this release. The script downloads the matching release and checks the bytes. Alternatively append a fifth argument with the path to a local standalone executable and supply that file's digest. Use `write` instead of `read` only if you intend to allow sending and other changes.
+3. Independently review the resulting files and digest. Add the printed entry to the `bridges` array of `isolated-private/plugin-resources.json` in the data directory. Restrict changes to administrators. For Docker, prepare the program for the container's platform and make it available at its canonical path inside the container.
+4. Approve the matching plugin actions in Switchboard. Connect with read access first. To enable writes, approve them in the host policy and plugin review and explicitly select read and write on the connection.
+5. For upgrades use a fresh program directory, verify the new digest and replace the old approval. Keep the existing session data, cache and receipts. Stop before replacing files in use. Removing approval interrupts the program. Independent processes can survive and previously issued writes may still complete.
 
-See [setup and recovery](plugins/signal/docs/setup.md) and [operation examples](plugins/signal/docs/operations.md).
+### Existing linked devices
+
+Back up the data directory and secret key while stopped. Keep the connection, profile and write receipts. Follow Switchboard’s offline migration procedure for each independent connection. The `device` section pins the new plugin package `digest`, the local program `sha256`, the original `access` level and `method: linked-device` with `mode: qr`. Reopen with the same account and verify a read before sending anything. Keep the old connection if any migration check fails.
+
+For the isolated integration test set `SWITCHBOARD_ROOT` to an installed current core checkout and run `node scripts/isolated.mjs`. The pinned legacy integration scripts exercise the previous adapter using disposable fixtures.
 
 ## Operations
 
@@ -36,9 +44,9 @@ Disappearing and view-once bodies are not archived. Received remote/administrato
 
 The plugin never automatically sends read receipts or typing indicators. Signal's normal transport delivery acknowledgments still occur. Identity trust follows signal-cli's default first-use policy; changed identities are never automatically trusted.
 
-## Activity output previews
+## Activity previews
 
-With Switchboard 0.17.0 and preview storage enabled, audited local Linked Device calls to the exact query-free `GET /capabilities` route can retain only the top-level `historyCoverage` string, up to 32 bytes. The rule follows the loopback origin assigned at setup. Access level, feature flags, account details, chats, message history, and shared Messaging contract results are excluded. Switchboard applies its activity output retention settings.
+The isolated service does not register activity output previews. Protect audit data and any session backups.
 
 ## Reliable writes
 
@@ -66,7 +74,7 @@ npm run build:runtime
 npm run test:runtime
 ```
 
-Before the first release, configure an absolute compatible signal-cli executable in plugin settings. The setup guide shows a wrapper for the development private JRE.
+For development, provision a reviewed executable using the same local program procedure.
 
 Runtime inputs are pinned with SHA-256 in `runtime-pins.json`. Linux ARM64 JNI is built against Debian Bookworm. Runtime tests load real JNI and start real JSON-RPC with an empty local store; protocol, installer and peer tests use a fixture account. Live phone pairing and delivery need separate manual verification and are not claimed by offline suites.
 

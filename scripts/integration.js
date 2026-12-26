@@ -31,6 +31,14 @@ fs.mkdirSync(path.join(archiveRoot, "plugins"), { recursive: true });
 fs.cpSync("plugins/signal", path.join(archiveRoot, "plugins/signal"), {
   recursive: true,
 });
+// The pinned pre-isolation core tests the legacy adapter in a disposable copy.
+const fixtureManifest=path.join(archiveRoot,'plugins/signal/plugin.json');
+const fixture=JSON.parse(fs.readFileSync(fixtureManifest));
+delete fixture.permissions;
+delete fixture.apiReference;
+delete fixture.main;
+fixture.settings=[{key:'signalCliPath',label:'Fixture helper'}];
+fs.writeFileSync(fixtureManifest,JSON.stringify(fixture));
 const tar = createRequire(path.join(core, "package.json"))("tar"),
   archive = path.join(dir, "signal.tgz");
 await tar.c({ gzip: true, file: archive, cwd: dir }, ["archive-root"]);
