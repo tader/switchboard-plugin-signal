@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0](https://github.com/tader/switchboard-plugin-signal/compare/v1.4.0...v2.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* isolate linked devices behind an approved background program ([#24](https://github.com/tader/switchboard-plugin-signal/issues/24))
+
+### Features
+
+* isolate linked devices behind an approved background program ([#24](https://github.com/tader/switchboard-plugin-signal/issues/24)) ([4b4cfb1](https://github.com/tader/switchboard-plugin-signal/commit/4b4cfb101370cf0e64c94140897ab7c887335697))
+
+
+### Bug Fixes
+
+* recover Signal publication from the approved release commit ([fd95154](https://github.com/tader/switchboard-plugin-signal/commit/fd95154ad124e11ece236ff0b19b74b8ba7eefc5))
+* validate recovery commits from trusted main before checkout ([899b493](https://github.com/tader/switchboard-plugin-signal/commit/899b493d3c7cd9d3b23104d5e812b7f74af7d54c))
+
 ## [1.4.0](https://github.com/tader/switchboard-plugin-signal/compare/v1.3.0...v1.4.0) (2026-11-27)
 
 
