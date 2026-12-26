@@ -31,6 +31,14 @@ async function launch(role, extra = {}) {
     fs.cpSync("plugins/signal", path.join(data, "plugins/signal"), {
       recursive: true,
     });
+// The pinned pre-isolation core tests the legacy adapter in a disposable copy.
+const fixtureManifest=path.join(data,'plugins/signal/plugin.json');
+const fixture=JSON.parse(fs.readFileSync(fixtureManifest));
+delete fixture.permissions;
+delete fixture.apiReference;
+delete fixture.main;
+fixture.settings=[{key:'signalCliPath',label:'Fixture helper'}];
+fs.writeFileSync(fixtureManifest,JSON.stringify(fixture));
   }
   let output = "",
     cookie = "";

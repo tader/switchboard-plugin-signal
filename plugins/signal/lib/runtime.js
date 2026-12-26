@@ -64,7 +64,7 @@ async function waitForInstall(entry, signal) {
     if (--entry.waiters === 0 && !entry.settled) entry.controller.abort();
   }
 }
-export async function ensureRuntime(ctx, { signal } = {}) {
+export async function ensureRuntime(ctx, { signal, expectedSha256 } = {}) {
   signal?.throwIfAborted();
   if (ctx.settings.signalCliPath) {
     const executable = ctx.settings.signalCliPath;
@@ -123,7 +123,7 @@ export async function ensureRuntime(ctx, { signal } = {}) {
           base + name,
           archive,
           400 * 1024 * 1024,
-          checksumFor(sums, name),
+          expectedSha256 ?? checksumFor(sums, name),
           installSignal,
         );
         const { stdout: names } = await exec("tar", ["-tzf", archive], {
@@ -174,7 +174,7 @@ export async function ensureRuntime(ctx, { signal } = {}) {
     // An earlier owner's cancelled install must finish cleaning up before a
     // subsequent owner retries publishing the same runtime directory.
     if (!signal?.aborted && entry.controller.signal.aborted)
-      return ensureRuntime(ctx, { signal });
+      return ensureRuntime(ctx, { signal, expectedSha256 });
     throw error;
   }
   signal?.throwIfAborted();
