@@ -6,19 +6,17 @@ order: 1
 
 # Connecting Signal
 
-Install the plugin on the Switchboard instance that owns the linked device. Ask the administrator to verify and approve the matching background program for your local user ID. It runs with the full permissions of the server account and can reach local files and networks. Protect the program directory and session data.
-
-Use read access first. Sending, replying, reacting and voting require write access on the local program, plugin and connection. After upgrading, keep existing connections and have the administrator migrate them before trying to pair again. The same account must confirm replacement if a session has expired.
+Add a Signal connection and select read-only or read/write access. The first connection downloads verified helper files and a private Java runtime; no system Java installation is needed.
 
 On your phone, open **Signal → Settings → Linked devices → Link new device** and scan Switchboard's QR code. Keep the dialog open until linking completes. Codes expire after 150 seconds. Close and restart an expired or cancelled flow. Existing numbered and numberless accounts are supported.
 
 The owner needs Node 24+, `tar`, a system file-lock utility (`flock` from util-linux on Linux, built-in `lockf` on macOS), outbound access to GitHub releases and Signal, and write access to plugin data. Supported hosts are macOS Intel/Apple Silicon and glibc Linux x64/ARM64, including Switchboard's Debian Docker image.
 
-After an update, Switchboard restores approved local devices in the background. If a request reports that Signal is starting, wait and retry it; you do not need to link the device again. No message is sent while the session is still being restored.
+After an update, Signal prepares its runtime and restores existing linked devices in the background. If a request reports that Signal is starting, wait and retry it; you do not need to link the device again. No message is sent while the session is still being restored.
 
 ## Recovery
 
-- **Upgrade requirement:** update Switchboard to a release supporting isolated background programs.
+- **Upgrade requirement:** update Switchboard to a release with QR device authorization.
 - **Revoked device:** reconnect, expand Advanced, and choose **Link a replacement device**. The original account must approve replacement. Cached history and write receipts are preserved.
 - **Wrong account:** link the original account, or create a separate connection.
 - **Unavailable runtime:** stable installations need a matching published release. A development installation can use an absolute local signal-cli executable.
@@ -34,4 +32,18 @@ Delete the connection and remove the linked device on your phone to disconnect c
 
 ## Development wrapper
 
-Use a matching release and have an administrator prepare the program with a verified digest. Keep the previous program directory until the new approval and local read have been checked.
+Build the private runtime with `npm run build:runtime`, then configure an executable wrapper with absolute paths:
+
+```sh
+#!/bin/sh
+exec /absolute/plugin/.local/runtime/runtime/jre/bin/java \
+  --enable-native-access=ALL-UNNAMED \
+  -cp '/absolute/plugin/.local/runtime/runtime/signal-cli/lib/*' \
+  org.asamk.signal.Main "$@"
+```
+
+Set its absolute path as **Signal CLI executable**. It must accept standard signal-cli arguments.
+
+## Peer access
+
+Pair on the owner and use **Peers → Share connection**. Remote requests use the owner's linked device and access level. Session files and caches stay on the owner. Offline owners and revoked shares are unavailable.

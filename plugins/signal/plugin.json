@@ -4,47 +4,11 @@
   "version": "2.0.0",
   "description": "Signal linked-device chats, cached messages, text, quoted replies, reactions and poll votes.",
   "icon": "icon.svg",
-  "main": "isolated.js",
-  "apiReference": "openapi.json",
-  "permissions": {
-    "version": 1,
-    "required": [
-      {
-        "type": "program",
-        "name": "device",
-        "repository": "tader/switchboard-plugin-signal",
-        "background": true,
-        "bridge": {
-          "pairing": [
-            "qr"
-          ]
-        },
-        "actions": [
-          "read"
-        ]
-      }
-    ],
-    "optional": [
-      {
-        "feature": "write",
-        "reason": "Send, reply, react and vote through the linked account.",
-        "grants": [
-          {
-            "type": "program",
-            "name": "device",
-            "repository": "tader/switchboard-plugin-signal",
-            "background": true,
-            "bridge": {
-              "pairing": [
-                "qr"
-              ]
-            },
-            "actions": [
-              "write"
-            ]
-          }
-        ]
-      }
-    ]
-  }
+  "settings": [
+    {
+      "key": "signalCliPath",
+      "label": "Signal CLI executable (optional)",
+      "description": "Use an existing compatible signal-cli executable. Otherwise a verified private runtime is downloaded automatically."
+    }
+  ]
 }
